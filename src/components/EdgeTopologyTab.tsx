@@ -348,7 +348,6 @@ export const EdgeTopologyTab: React.FC<EdgeTopologyTabProps> = ({
                   >
                     <option value="ML-KEM-768">ML-KEM-768 (Kyber-768)</option>
                     <option value="ML-KEM-1024">ML-KEM-1024 (High-Security)</option>
-                    <option value="ML-DSA-65">ML-DSA-65 (Dilithium)</option>
                   </select>
                 </div>
 
