@@ -228,3 +228,7 @@ export function verifyPqcMessage(signatureHex: string, message: string, publicKe
   }
 }
 
+
+// Compatibility API consumed by the PQC studio, edge mesh, and DID modules.
+export { generatePqcKeypair, encapsAndEncryptPayload, decapsAndDecryptPayload,
+  signWithDilithium, verifyDilithiumSignature, runPqcBenchmarks } from './pqcCompatibility';

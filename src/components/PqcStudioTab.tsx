@@ -45,6 +45,7 @@ export const PqcStudioTab: React.FC = () => {
     decryptedText: string;
     sharedSecretHash: string;
     logs: string[];
+    success: boolean;
   } | null>(null);
 
   // Digital Signature Studio State
@@ -73,7 +74,7 @@ export const PqcStudioTab: React.FC = () => {
 
   // Run Encryption
   const handleRunEncryption = () => {
-    if (!inputPayload) return;
+    if (!inputPayload || !selectedAlgo.startsWith('ML-KEM-')) return;
     const res = encapsAndEncryptPayload(inputPayload, activeKeypair.publicKey, selectedAlgo);
     setEncryptionResult(res);
     setDecryptionResult(null);
@@ -92,8 +93,8 @@ export const PqcStudioTab: React.FC = () => {
 
   // Run Dilithium Signature
   const handleSignMessage = () => {
-    if (!signaturePayload) return;
-    const sigRes = signWithDilithium(signaturePayload, activeKeypair.privateKey, 'ML-DSA-65');
+    if (!signaturePayload || !selectedAlgo.startsWith('ML-DSA-')) return;
+    const sigRes = signWithDilithium(signaturePayload, activeKeypair.privateKey, selectedAlgo);
     setDilithiumSignature(sigRes);
 
     const verifyRes = verifyDilithiumSignature(signaturePayload, sigRes.signature, activeKeypair.publicKey);
@@ -213,6 +214,8 @@ export const PqcStudioTab: React.FC = () => {
 
             <button
               onClick={handleRunEncryption}
+              disabled={!selectedAlgo.startsWith('ML-KEM-')}
+              title={selectedAlgo.startsWith('ML-KEM-') ? undefined : 'Select an ML-KEM keypair to encrypt'}
               className="w-full py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs flex items-center justify-center space-x-2 shadow-lg shadow-cyan-500/20 cursor-pointer"
             >
               <Zap className="w-4 h-4" />
@@ -256,10 +259,10 @@ export const PqcStudioTab: React.FC = () => {
                   <div className="bg-emerald-950/80 border border-emerald-800/80 p-3 rounded-lg text-xs space-y-1">
                     <div className="flex items-center text-emerald-300 font-bold gap-1.5">
                       <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                      <span>Decryption Verified via Ring-LWE Lattice</span>
+                      <span>{decryptionResult.success ? 'Payload authenticated and decrypted' : 'Decryption rejected'}</span>
                     </div>
                     <div className="text-slate-200 font-sans font-medium mt-1 bg-slate-900/90 p-2 rounded border border-slate-800">
-                      {decryptionResult.decryptedText}
+                      {decryptionResult.success ? decryptionResult.decryptedText : decryptionResult.logs.join(' ')}
                     </div>
                   </div>
                 )}
@@ -288,6 +291,8 @@ export const PqcStudioTab: React.FC = () => {
 
             <button
               onClick={handleSignMessage}
+              disabled={!selectedAlgo.startsWith('ML-DSA-')}
+              title={selectedAlgo.startsWith('ML-DSA-') ? undefined : 'Select an ML-DSA keypair to sign'}
               className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-slate-100 font-bold text-xs flex items-center justify-center space-x-2 shadow-lg shadow-indigo-600/20 cursor-pointer"
             >
               <FileCheck className="w-4 h-4" />

@@ -20,5 +20,7 @@ jobs:
         run: npm ci || npm install
       - name: Lint
         run: npm run lint
+      - name: PQC regression tests
+        run: npm run test:pqc
       - name: Build
         run: npm run build
